@@ -1,0 +1,38 @@
+{
+ "name": "Fiefs et Couronnes",
+ "short_name": "Fiefs",
+ "description": "Jeu de stratégie médiéval en temps réel",
+ "lang": "fr",
+ "id": "/",
+ "start_url": "/",
+ "scope": "/",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "any",
+ "background_color": "#1c6480",
+ "theme_color": "#4a2c1a",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

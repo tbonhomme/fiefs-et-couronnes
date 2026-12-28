@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Fiefs et Couronnes</title>
+<meta name="description" content="Jeu de stratégie médiéval en temps réel, jouable au doigt : bâtissez votre village, traversez trois âges et détruisez le forum rouge.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#4a2c1a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fiefs">
+<meta property="og:title" content="Fiefs et Couronnes"><meta property="og:description" content="Un jeu de stratégie médiéval à jouer au doigt."><meta property="og:type" content="website">
+<style>
+@font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(alegreya-500.woff2)}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(alegreya-700.woff2)}
+@font-face{font-family:"Alegreya Sans";font-weight:800;font-display:swap;src:url(alegreya-800.woff2)}
+@font-face{font-family:"Grenze Gotisch";font-weight:600;font-display:swap;src:url(grenze-600.woff2)}
+@font-face{font-family:"Grenze Gotisch";font-weight:800;font-display:swap;src:url(grenze-800.woff2)}
+:root{color-scheme:light;--bois:#4a2c1a;--bois2:#66402a;--parch:#f3e3bd;--encre:#2b1a10;--or:#f2b632;--bleu:#2c66c9;--rouge:#c8372a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#1c6480;color:var(--encre);font:500 16px/1.35 "Alegreya Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--parch)}
+#top{background:var(--bois);color:#fff3d6;display:flex;align-items:center;gap:4px 12px;padding:calc(4px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) 4px calc(12px + env(safe-area-inset-left));border-bottom:3px solid #2d190d;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
+#top span{display:flex;align-items:center;gap:4px}#top svg{width:20px;height:20px;flex:none}
+#top .sp{flex:1}#top button{width:44px;height:40px;border-radius:8px;background:var(--bois2);font-weight:800;display:grid;place-items:center}
+#mid{position:relative;flex:1;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#mini{position:absolute;right:8px;top:8px;width:136px;height:68px;touch-action:none;filter:drop-shadow(0 2px 3px #0008)}
+#obj{position:absolute;left:8px;top:8px;right:152px;background:#f3e3bdf2;border-radius:8px;padding:7px 10px;font-size:15px;line-height:1.25;pointer-events:none}
+#obj b{display:block;font-size:13px;color:#8a4a17}
+#toast{position:absolute;left:50%;top:88px;transform:translateX(-50%);background:#2b1a10e6;color:#ffeec4;padding:7px 14px;border-radius:8px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .25s;text-align:center;width:max-content;max-width:88%}
+#quick{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:8px;pointer-events:none}
+#quick button{pointer-events:auto;min-height:44px;padding:4px 13px;border-radius:9px;background:#4a2c1aee;color:#fff3d6;font-weight:700;box-shadow:0 2px 0 #2d190d}
+#quick .on{background:var(--or);color:var(--encre)}#quick .hot{background:#b5541c}
+</style>
+<div id="app">
+<div id="top"><span aria-label="Nourriture"><svg viewBox="0 0 20 20"><path d="M4 9c0-4 3-5 6-3 3-2 6-1 6 3 0 5-3 9-6 9S4 14 4 9z" fill="#e2503c"/><path d="M10 6c0-2 1-4 3-5" stroke="#7fb04a" stroke-width="2" fill="none"/></svg><i id="rf" style="font-style:normal">0</i></span>
+<span aria-label="Bois"><svg viewBox="0 0 20 20"><path d="M2 12 13 5l5 4L7 17z" fill="#a8683a"/><ellipse cx="4.6" cy="14.4" rx="3" ry="3.4" fill="#e6bd84"/><ellipse cx="4.6" cy="14.4" rx="1.3" ry="1.5" fill="#a8683a"/></svg><i id="rw" style="font-style:normal">0</i></span>
+<span aria-label="Or"><svg viewBox="0 0 20 20"><ellipse cx="10" cy="13" rx="8" ry="4.5" fill="#b87a12"/><ellipse cx="10" cy="10" rx="8" ry="4.5" fill="#f2b632"/><ellipse cx="10" cy="10" rx="4.5" ry="2.2" fill="#ffdf7e"/></svg><i id="rg" style="font-style:normal">0</i></span>
+<span aria-label="Population"><svg viewBox="0 0 20 20"><circle cx="10" cy="6" r="4" fill="#f0c9a0"/><path d="M3 18c0-6 3-8 7-8s7 2 7 8z" fill="#4c86e6"/></svg><i id="rp" style="font-style:normal">0</i></span>
+<div class="sp"></div><button id="bs" aria-label="Vitesse du jeu">×1</button><button id="bp" aria-label="Pause"><svg viewBox="0 0 20 20"><path d="M4 3h4v14H4zM12 3h4v14h-4z" fill="#fff3d6"/></svg></button></div>
+<div id="mid"><canvas id="cv"></canvas><div id="obj"></div><canvas id="mini" width="272" height="136" aria-label="Mini-carte"></canvas><div id="toast" role="status"></div>
+<div id="quick"><button id="qi">Inactifs 0</button><button id="qa">Armée 0</button><button id="ql">Encadrer</button></div></div>
+<style>
+#app.demo :is(#top,#pan,#obj,#mini,#quick,#toast){display:none}
+#pan{background:var(--parch);border-top:4px solid var(--bois);height:calc(158px + env(safe-area-inset-bottom));padding:8px 0 calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+#ph{display:flex;align-items:center;gap:10px;padding:0 10px;height:38px}
+#ph b{font:600 24px/1 "Grenze Gotisch",serif;white-space:nowrap}#ph small{font-size:14px;line-height:1.15;flex:1}
+#ph button{min-height:38px;min-width:44px;border-radius:8px;background:#dcc491;font-weight:800;padding:0 10px}
+#pa{display:flex;gap:7px;overflow-x:auto;padding:0 10px;scrollbar-width:none;flex:1;touch-action:pan-x}
+#pa>button{flex:none;width:92px;border-radius:9px;background:#fff6dd;box-shadow:inset 0 0 0 2px #cfae72;padding:2px 3px 3px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;line-height:1.05;font-weight:700;font-size:14px}
+#pa img{height:44px;max-width:74px;object-fit:contain}
+#pa>button:has(small){width:128px}#pa button:has(small) img{height:30px}
+#pa .c{display:flex;gap:6px;font-size:13px;font-weight:800}#pa .c i{font-style:normal;display:flex;align-items:center;gap:2px}
+#pa .c i::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--k)}
+#pa .no{opacity:.62}#pa .no .bad{color:#b3180c}
+#pa .q{background:#d5e2f7;box-shadow:inset 0 0 0 2px var(--bleu);width:70px}
+#pa .go{background:var(--bleu);color:#fff;box-shadow:none;width:auto;flex:1;justify-content:center;font-size:18px}
+#pa .go.off{background:#97886f}#pa .go.x{background:var(--rouge)}
+#pa p{margin:0;font-size:15px;line-height:1.35}
+.bar{height:5px;width:90%;background:#0002;border-radius:3px;overflow:hidden}.bar u{display:block;height:100%;background:var(--bleu)}
+@media(orientation:landscape) and (max-height:520px){#pan{height:132px;padding-top:5px;gap:3px}#ph{height:34px}#pa img{height:32px}}
+</style>
+<div id="pan"><div id="ph"></div><div id="pa"></div></div></div>
+<style>
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto;padding:calc(max(28px,6vh) + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(#0c3a4ed9,#0c3a4e33 34%,#0c3a4e00 48%,#2b1a10cc 74%,#2b1a10f2)}
+.ov h1{margin:0;font:800 clamp(46px,14vw,84px)/.88 "Grenze Gotisch",serif;color:#fff3d6;text-align:center;text-shadow:0 3px 0 #2b1a10}
+.ov .in{width:100%;max-width:430px;margin:0 auto;color:#fff3d6}
+.ov p{margin:0 0 12px;text-align:center;text-wrap:balance}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.seg button{min-height:46px;border-radius:9px;background:#fff3d61f;box-shadow:inset 0 0 0 2px #fff3d666;font-weight:700}
+.seg .on{background:#fff3d6;color:var(--encre)}
+.big{display:block;width:100%;min-height:54px;border-radius:10px;background:var(--or);color:var(--encre);font-weight:800;font-size:20px;margin-top:8px}
+.alt{background:#fff3d6}.low{background:var(--bois2);color:#fff3d6}
+.sheet{justify-content:center;background:#2b1a10b8}
+.sheet .in{background:var(--parch);color:var(--encre);border-radius:14px;padding:18px}
+.sheet h2{font:800 40px/1 "Grenze Gotisch",serif;margin:0 0 10px;text-align:center}
+.sheet dl{margin:0 0 8px;display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:15px;line-height:1.25}#es{grid-template-columns:1fr auto;font-size:16px}.sheet dt{font-weight:800}.sheet dd{margin:0}
+</style>
+<div class="ov" id="menu"><h1>Fiefs et Couronnes</h1><div class="in"><p>Bâtissez votre village, traversez trois âges et faites tomber le forum rouge.</p><div class="seg" id="dif"><button data-d="0">Facile</button><button data-d="1">Normal</button><button data-d="2">Difficile</button></div><button class="big" id="play">Nouvelle partie</button><button class="big alt" id="cont" hidden>Reprendre la partie</button><button class="big low" id="inst" hidden>Installer le jeu</button><p id="ios" hidden style="margin:12px 0 0;font-size:15px">Pour l’installer : dans Safari, touchez Partager, puis « Sur l’écran d’accueil ».</p></div></div>
+<div class="ov sheet" id="pause" hidden><div class="in"><h2>Pause</h2><dl><dt>Toucher</dt><dd>sélectionner, puis donner un ordre : aller, récolter, bâtir, attaquer</dd><dt>Glisser</dt><dd>déplacer la vue ; pincer pour zoomer</dd><dt>Appui long</dt><dd>puis glisser pour encadrer des unités</dd><dt>Double toucher</dt><dd>prendre toutes les unités du même type à l'écran</dd><dt>Combat</dt><dd>lancier bat cavalier, cavalier bat archer, archer bat lancier ; le bélier détruit les bâtiments</dd></dl><button class="big" id="res">Reprendre</button><button class="big low" id="snd">Son : activé</button><button class="big low" id="quit">Sauvegarder et quitter</button></div></div>
+<div class="ov sheet" id="end" hidden><div class="in"><h2 id="eh"></h2><p id="et"></p><dl id="es"></dl><button class="big" id="again">Retour au menu</button></div></div>
+<script src="regles.js"></script>
+<script src="rendu.js"></script>
+</body></html>
